@@ -35,15 +35,11 @@ export async function syncProfileFromAuthUser(client: SupabaseClient, user: User
 
   const avatarUrl = provider === "x" ? normalizeXAvatarUrl(rawAvatarUrl) : rawAvatarUrl;
 
-  console.log("Checking profile for user:", user.id);
-
   const { data: existingProfile, error: selectError } = await client
     .from("profiles")
-    .select("*")
+    .select("id")
     .eq("id", user.id)
     .single();
-
-  console.log("Existing profile result:", existingProfile, "Error:", selectError);
 
   if (selectError) {
     if (selectError.code !== "PGRST116") {

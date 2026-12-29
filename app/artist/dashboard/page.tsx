@@ -106,7 +106,7 @@ export default function ArtistDashboardPage() {
         .maybeSingle();
 
       const profileData = prof as ArtistProfile | null;
-      const rawRole = profileData?.role ?? user.user_metadata?.role ?? null;
+      const rawRole = profileData?.role ?? null;
       const role = normalizeRole(rawRole);
 
       console.log("[ArtistDashboard] access check", {
@@ -463,7 +463,7 @@ export default function ArtistDashboardPage() {
             </div>
             <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">
               <ShieldCheck className="h-4 w-4" />
-              {profile?.role === "admin" ? "管理者權限" : "繪師權限"}
+              {normalizeRole(profile?.role) === "ADMIN" ? <Link href="/admin/orders" className="hover:underline">全站訂單管理</Link> : "繪師權限"}
             </div>
           </div>
         </div>

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { getSupabaseClient } from "@/src/lib/supabase/client";
 import CharacterDNAForm from "@/src/components/CharacterDNAForm";
 
-export default function CreateCharacterPage() {
+function CharacterCreator() {
+  const artist = useSearchParams().get("artist") ?? "";
   const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
 
@@ -33,7 +34,8 @@ export default function CreateCharacterPage() {
       }
 
       if (!user) {
-        router.replace("/login?redirectTo=%2Fcharacters%2Fcreate");
+        const path = artist ? "/characters/create?artist=" + encodeURIComponent(artist) : "/characters/create";
+        router.replace("/login?redirectTo=" + encodeURIComponent(path));
         return;
       }
 
@@ -45,7 +47,7 @@ export default function CreateCharacterPage() {
     return () => {
       isCancelled = true;
     };
-  }, [router]);
+  }, [router, artist]);
 
   if (authLoading) {
     return (
@@ -70,12 +72,17 @@ export default function CreateCharacterPage() {
           </p>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">創建角色檔案</h1>
           <p className="mt-3 max-w-3xl text-slate-600">
-            透過兩個步驟完成角色身份、外觀與參考素材設定，送出後會自動建立角色資料。
+            填寫角色設定和參考素材，確認內容後選擇繪師，送出委託。
           </p>
         </section>
 
-        <CharacterDNAForm />
+        <CharacterDNAForm preferredArtist={artist} />
       </div>
     </main>
   );
+}
+
+
+export default function CreateCharacterPage() {
+  return <Suspense fallback={<p className="p-12 text-center">載入角色表單中…</p>}><CharacterCreator /></Suspense>;
 }

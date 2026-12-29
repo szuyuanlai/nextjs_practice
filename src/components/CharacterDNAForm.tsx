@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Avatar } from "./Avatar";
 import FileUploadField from "@/src/components/FileUploadField";
 import { getSupabaseClient } from "@/src/lib/supabase/client";
 
@@ -37,8 +39,6 @@ type ArtistProfile = {
   avatar_url: string | null;
   bio: string | null;
   role: string | null;
-  style_tags?: string[];
-  surcharge_multiplier?: number;
 };
 
 const PERSONALITY_PRESETS = ["溫柔","傲嬌", "呆萌",  "天然", "腹黑", "元氣", "媽媽", "冷酷"];
@@ -107,7 +107,8 @@ function buildStoragePath(userId: string, file: File, index: number) {
   return `${userId}/${Date.now()}-${index}-${sanitizedName || "reference-image"}`;
 }
 
-export default function CharacterDNAForm() {
+export default function CharacterDNAForm({ preferredArtist = "" }: { preferredArtist?: string }) {
+  const formTop = useRef<HTMLElement>(null);
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [flowStep, setFlowStep] = useState<"form" | "artist">("form");
@@ -186,7 +187,7 @@ export default function CharacterDNAForm() {
     if (firstInvalidField) {
       const target = fieldRefs.current[firstInvalidField];
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.scrollIntoView({ block: "center" });
         window.setTimeout(() => target.focus(), 120);
       }
       return false;
@@ -242,24 +243,10 @@ export default function CharacterDNAForm() {
       setArtistsLoading(true);
       setArtistsError("");
 
-      const detailedQuery = await supabase
+      const { data, error } = await supabase
         .from("profiles")
-        .select("id,full_name,avatar_url,bio,role,style_tags,surcharge_multiplier")
-        .or("role.eq.ARTIST,role.eq.artist,role.ilike.%artist%");
-
-      let data: Record<string, unknown>[] | null =
-        (detailedQuery.data as unknown as Record<string, unknown>[] | null) ?? null;
-      let error = detailedQuery.error;
-
-      // Fallback query for older schemas without style_tags / surcharge_multiplier.
-      if (error && /style_tags|surcharge_multiplier/i.test(error.message)) {
-        const basicQuery = await supabase
-          .from("profiles")
-          .select("id,full_name,avatar_url,bio,role")
-          .or("role.eq.ARTIST,role.eq.artist,role.ilike.%artist%");
-        data = (basicQuery.data as unknown as Record<string, unknown>[] | null) ?? null;
-        error = basicQuery.error;
-      }
+        .select("id,full_name,display_name,avatar_url,bio,role")
+        .in("role", ["ARTIST", "artist"]);
 
       if (cancelled) {
         return;
@@ -274,19 +261,15 @@ export default function CharacterDNAForm() {
       const normalizedArtists = (data ?? []).map((row) => {
         return {
           id: String(row.id ?? ""),
-          full_name: typeof row.full_name === "string" ? row.full_name : null,
+          full_name: row.display_name?.trim() || row.full_name || null,
           avatar_url: typeof row.avatar_url === "string" ? row.avatar_url : null,
           bio: typeof row.bio === "string" ? row.bio : null,
           role: typeof row.role === "string" ? row.role : null,
-          style_tags: Array.isArray(row.style_tags)
-            ? row.style_tags.filter((tag): tag is string => typeof tag === "string")
-            : [],
-          surcharge_multiplier:
-            typeof row.surcharge_multiplier === "number" ? row.surcharge_multiplier : 1,
         } satisfies ArtistProfile;
       });
 
-      setArtists(normalizedArtists.filter((artist) => artist.id));
+      normalizedArtists.sort((a, b) => Number(b.id === preferredArtist) - Number(a.id === preferredArtist));
+      setArtists(normalizedArtists);
       setArtistsLoading(false);
     };
 
@@ -295,7 +278,7 @@ export default function CharacterDNAForm() {
     return () => {
       cancelled = true;
     };
-  }, [flowStep]);
+  }, [flowStep, preferredArtist]);
 
   const uploadReferenceFiles = async (userId: string) => {
     const supabase = getSupabaseClient();
@@ -348,10 +331,12 @@ export default function CharacterDNAForm() {
       return;
     }
     setStep((current) => Math.min(2, current + 1));
+    formTop.current?.scrollIntoView();
   };
 
   const goBack = () => {
     setStep((current) => Math.max(1, current - 1));
+    formTop.current?.scrollIntoView();
   };
 
   const handleCreateCharacter = async (selectedArtist: ArtistProfile) => {
@@ -465,7 +450,6 @@ export default function CharacterDNAForm() {
       console.error("Create character failed:", error);
       const message = error instanceof Error ? error.message : "角色建立失敗，請稍後再試。";
       showToast("error", message);
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -481,7 +465,7 @@ export default function CharacterDNAForm() {
   };
 
   return (
-    <section className="rounded-[32px] border border-sky-100 bg-white p-6 shadow-[0_20px_60px_rgba(14,116,144,0.08)] sm:p-8 lg:p-10">
+    <section ref={formTop} className="scroll-mt-4 rounded-[32px] border border-sky-100 bg-white p-6 shadow-[0_20px_60px_rgba(14,116,144,0.08)] sm:p-8 lg:p-10">
       {toast ? (
         <div
           className={[
@@ -581,7 +565,7 @@ export default function CharacterDNAForm() {
               {previewUrls.length > 0 ? (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {previewUrls.map((url, index) => (
-                    <img
+                    <Image unoptimized width={240} height={112}
                       key={`${url}-${index}`}
                       src={url}
                       alt={`參考圖預覽 ${index + 1}`}
@@ -607,6 +591,7 @@ export default function CharacterDNAForm() {
                 onClick={() => {
                   setShowConfirmModal(false);
                   setFlowStep("artist");
+                  formTop.current?.scrollIntoView();
                 }}
                 className="rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
               >
@@ -886,11 +871,12 @@ export default function CharacterDNAForm() {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-2xl font-black text-slate-900">挑選執筆繪師</h3>
-              <p className="mt-1 text-sm text-slate-600">選擇繪師後，才會完成角色建立與繪師綁定。</p>
+              <p className="mt-1 text-sm text-slate-600">點選下方按鈕就會建立角色並送出委託。</p>
             </div>
             <button
               type="button"
-              onClick={() => setFlowStep("form")}
+              disabled={isSubmitting}
+              onClick={() => { setFlowStep("form"); formTop.current?.scrollIntoView(); }}
               className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               返回表單修改
@@ -917,32 +903,14 @@ export default function CharacterDNAForm() {
               {artists.map((artist) => (
                 <article key={artist.id} className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm">
                   <div className="mb-3 flex items-center gap-3">
-                    {artist.avatar_url ? (
-                      <img
-                        src={artist.avatar_url}
-                        alt={artist.full_name ?? "artist avatar"}
-                        className="h-12 w-12 rounded-full border border-slate-200 object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-sky-50 text-sky-700">
-                        <Sparkles className="h-5 w-5" />
-                      </div>
-                    )}
+                    <Avatar src={artist.avatar_url} name={artist.full_name || "繪師"} size={48} className="size-12" />
                     <div>
                       <h4 className="text-base font-black text-slate-900">{artist.full_name ?? "未命名繪師"}</h4>
-                      <p className="text-xs uppercase tracking-[0.18em] text-sky-700">{artist.role ?? "ARTIST"}</p>
+                      <p className="text-xs font-bold text-studio">{artist.id === preferredArtist ? "你選擇的繪師" : "合作繪師"}</p>
                     </div>
                   </div>
 
                   <p className="min-h-12 text-sm text-slate-600">{artist.bio || "尚未提供繪師簡介。"}</p>
-
-                  <div className="mt-3 space-y-1 text-xs text-slate-600">
-                    <p>風格標籤：{artist.style_tags?.length ? artist.style_tags.join("、") : "未設定"}</p>
-                    <p>
-                      加價係數：
-                      {typeof artist.surcharge_multiplier === "number" ? `x${artist.surcharge_multiplier.toFixed(2)}` : "未設定"}
-                    </p>
-                  </div>
 
                   <button
                     type="button"
@@ -950,7 +918,7 @@ export default function CharacterDNAForm() {
                     onClick={() => {
                       void handleCreateCharacter(artist);
                     }}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-studio px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-70"
                   >
                     {isSubmitting ? (
                       <>
@@ -958,7 +926,7 @@ export default function CharacterDNAForm() {
                         建立中...
                       </>
                     ) : (
-                      "選擇此繪師"
+                      "委託此繪師並送出"
                     )}
                   </button>
                 </article>
@@ -992,7 +960,7 @@ export default function CharacterDNAForm() {
               type="button"
               onClick={handleOpenConfirm}
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-100 transition hover:translate-y-[-1px] disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex items-center gap-2 rounded-2xl bg-studio px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-100 transition hover:bg-blue-700 disabled:opacity-70"
             >
               提交角色訂單
             </button>

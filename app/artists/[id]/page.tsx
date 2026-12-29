@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/src/components/Avatar";
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Palette, Sparkles, Star } from "lucide-react";
@@ -38,15 +39,12 @@ export default function ArtistPage({ params }: Props) {
       setIsLoading(true);
       setArtistError(null);
 
-      console.log("路由傳入的 Artist ID:", id);
-
       const { data: artistData, error: fetchedArtistError } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id,full_name,display_name,avatar_url,bio,status,cover_url,role")
+        .in("role", ["ARTIST", "artist"])
         .eq("id", id)
         .single();
-
-      console.log("Profiles 查詢結果:", artistData, fetchedArtistError);
 
       if (fetchedArtistError || !artistData) {
         if (!isCancelled) {
@@ -84,8 +82,6 @@ export default function ArtistPage({ params }: Props) {
         fetchedPortfolioError = fallbackPortfolioQuery.error;
       }
 
-      console.log("Portfolio query result:", fetchedPortfolioItems, fetchedPortfolioError);
-
       if (!isCancelled) {
         const normalized: PortfolioItem[] = ((fetchedPortfolioItems ?? []) as Array<Record<string, unknown>>).map((item) => ({
           ...(item as PortfolioItem),
@@ -117,7 +113,7 @@ export default function ArtistPage({ params }: Props) {
     closed: { label: "暫停接單", className: "bg-rose-500 text-white" },
   };
   const statusConfig = statusConfigMap[status] ?? statusConfigMap.idle;
-  const coverUrl = artist?.cover_url?.trim() || "";
+  const coverUrl = artist?.cover_url?.trim() || publicPortfolios[0]?.image_url || "";
 
   const portfolioCount = publicPortfolios.length;
 
@@ -140,8 +136,8 @@ export default function ArtistPage({ params }: Props) {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">找不到畫師</p>
           <h1 className="mt-4 text-2xl font-black text-slate-900">這位繪師目前還未公開作品集</h1>
           {artistError ? <p className="mt-3 text-sm text-slate-500">{artistError}</p> : null}
-          <Link href="/" className="mt-6 inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-3 font-semibold text-white hover:bg-sky-700">
-            返回首頁 <ArrowRight className="h-4 w-4" />
+          <Link href="/artists" className="mt-6 inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-3 font-semibold text-white hover:bg-sky-700">
+            返回繪師列表 <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -151,9 +147,9 @@ export default function ArtistPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#f1fbff_0%,#edf7ff_18%,#ffffff_100%)] text-slate-800">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-sky-700 transition hover:text-sky-800">
+        <Link href="/artists" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-sky-700 transition hover:text-sky-800">
           <ArrowRight className="h-4 w-4 rotate-180" />
-          返回首頁
+          返回繪師列表
         </Link>
 
         <section className="mb-10 overflow-hidden rounded-[32px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(14,116,144,0.08)]">
@@ -169,16 +165,8 @@ export default function ArtistPage({ params }: Props) {
 
           <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr] lg:p-10">
             <div className="flex items-center justify-center lg:justify-start">
-              <div className="-mt-12 h-40 w-40 overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-lg sm:h-52 sm:w-52">
-                {artist.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={artist.avatar_url} alt={artist.full_name ?? "artist"} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-100 via-cyan-50 to-blue-100 text-4xl font-black text-sky-700">
-                    {(artist.full_name ?? "A").charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
+              <Avatar name={artist.display_name || artist.full_name || "繪師"} src={artist.avatar_url} size={208}
+                className="-mt-12 size-40 border-4 border-white text-4xl shadow-lg sm:size-52" />
             </div>
 
             <div className="flex flex-col justify-center">
@@ -188,7 +176,7 @@ export default function ArtistPage({ params }: Props) {
               </div>
 
               <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-                {artist.full_name ?? "聯名畫師"}
+                {artist.display_name || artist.full_name || "合作繪師"}
               </h1>
 
               <div className={`mt-4 inline-flex w-fit items-center rounded-md px-2.5 py-1 text-sm font-bold ${statusConfig.className}`}>
@@ -201,10 +189,10 @@ export default function ArtistPage({ params }: Props) {
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href={`/orders/new?artist=${encodeURIComponent(id)}`}
+                  href={`/characters/create?artist=${encodeURIComponent(id)}`}
                   className="inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-3 font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-700"
                 >
-                  立即預約 <ArrowRight className="h-4 w-4" />
+                  委託角色設計 <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>

@@ -1,65 +1,33 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f1fbff;
-  --foreground: #0f172a;
+@theme {
+  --color-studio: #1765ec;
+  --color-ink: #12294e;
+  --font-sans: Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { scroll-padding-top: 5rem; }
+  body { background: #f4f9ff; color: var(--color-ink); }
+  button:enabled, select:enabled, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid #2982fb; outline-offset: 3px; }
+  ::selection { background: #c8e4ff; color: #0a2963; }
+  body:has(dialog[open]) { overflow: hidden; }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: linear-gradient(180deg, #f1fbff 0%, #edf7ff 26%, #ffffff 100%);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @keyframes enter {
+    from { transform: translateY(10px); opacity: 0; }
   }
-  100% {
-    transform: translateX(-50%);
+  dialog[open], .enter { animation: enter .28s ease-out; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
-}
-
-.animate-marquee {
-  animation: marquee 55s linear infinite;
-}
-
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }

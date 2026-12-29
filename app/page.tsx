@@ -1,132 +1,84 @@
-import { Navbar } from "@/src/components/Navbar";
-import { ArtistMarquee } from "@/src/components/ArtistMarquee";
-import { ArrowRight, Palette, Wand2 } from "lucide-react";
 import Image from "next/image";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import Link from "next/link";
+import { ArrowRight, Brush, ClipboardPenLine, Gift, Palette, Sparkles } from "lucide-react";
+import { ArtistGrid } from "@/src/components/ArtistGrid";
+import styles from "./home.module.css";
 
-const processSteps = [
-  { title: "1. 需求確認", text: "填寫角色風格、配色與參考方向，快速對齊你想要的世界觀。" },
-  { title: "2. 方案執行", text: "由團隊整理重點並進入製作，分階段回報讓進度透明可追蹤。" },
-  { title: "3. 完稿交付", text: "完成定稿與素材整理，交付可直接應用的角色資產。" },
+const steps = [
+  { title: "填寫角色設定", copy: "描述角色的個性、外觀與配色，附上你喜歡的參考圖。", icon: ClipboardPenLine },
+  { title: "繪師創作", copy: "選擇喜歡的繪師，送出委託後隨時查看製作進度。", icon: Brush },
+  { title: "接收完稿", copy: "在訂單中心查看完成的作品，再為角色訂製專屬周邊。", icon: Gift },
 ];
 
-const heroImageSrc = existsSync(join(process.cwd(), "public", "hero-character-banner.jpg"))
-  ? "/hero-character-banner.jpg"
-  : null;
+function SectionTitle({ english, title }: { english: string; title: string }) {
+  return (
+    <div className="text-center">
+      <p className="text-xs font-bold tracking-[.22em] text-studio">{english}</p>
+      <h2 className="mt-2 flex items-center justify-center gap-4 text-[30px] font-black tracking-wide sm:text-4xl">
+        <span className={styles.star} />{title}<span className={styles.star} />
+      </h2>
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#f1fbff_0%,#edf7ff_18%,#ffffff_100%)] text-slate-800">
-      <Navbar />
-
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <section className="mb-10 rounded-[32px] border border-sky-100 bg-white/80 p-6 shadow-[0_20px_60px_rgba(59,130,246,0.08)] backdrop-blur-sm sm:p-8 lg:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div className="space-y-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700">
-                <span className="h-2 w-2 rounded-full bg-sky-500" />
-                角色設計工作室
-              </div>
-
-              <div className="space-y-5">
-                <h1 className="text-5xl font-black tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
-                  設計出專屬於你的 <br />
-                  <span className="bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 bg-clip-text text-transparent">二次元角色</span>
-                </h1>
-                <p className="max-w-xl text-lg leading-8 text-slate-600">
-                  從外觀設定、個性塑造到配色細節，將你的創作想像轉化成高質感立繪，建立獨一無二的角色形象。
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <a href="/characters/create" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-3 font-semibold text-white shadow-lg shadow-sky-500/25 transition hover:translate-y-[-1px]"
-                >
-                  創建角色
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <a
-                  href="/artists"
-                  className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-5 py-3 font-semibold text-sky-700 transition hover:border-sky-300 hover:bg-sky-100"
-                >
-                  合作繪師
-                </a>
-                <a
-                  href="/orders"
-                  className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-5 py-3 font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  訂單查詢
-                </a>
-              </div>
-            </div>
-
-            <div className="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto">
-              <article className="flex h-[320px] max-h-[320px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm lg:h-[480px] lg:max-h-[480px]">
-                {heroImageSrc ? (
-                  <div className="relative flex-1 min-h-0 w-full bg-slate-50">
-                    <Image
-                      src={heroImageSrc}
-                      alt="角色立繪展示"
-                      fill
-                      sizes="(min-width: 1024px) 28rem, (min-width: 640px) 24rem, 92vw"
-                      className="object-contain object-center p-2"
-                      priority
-                    />
-                  </div>
-                ) : (
-                  <div className="flex flex-1 min-h-0 w-full items-center justify-center bg-slate-100">
-                    <svg
-                      width="220"
-                      height="220"
-                      viewBox="0 0 220 220"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      aria-label="角色圖佔位"
-                      role="img"
-                    >
-                      <circle cx="110" cy="110" r="106" fill="#E2E8F0" />
-                      <circle cx="110" cy="90" r="42" fill="#94A3B8" />
-                      <path d="M38 188C49 152 77 134 110 134C143 134 171 152 182 188" fill="#94A3B8" />
-                    </svg>
-                  </div>
-                )}
-                <div className="shrink-0 px-4 py-3 text-sm font-medium text-gray-700">角色範例</div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section id="process" className="mb-10 rounded-[32px] border border-sky-100 bg-white p-6 shadow-sm sm:p-8">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-sky-700">
-            <Wand2 className="h-3.5 w-3.5" />
-            訂製流程
-          </p>
-          <h2 className="mb-6 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">三步驟完成你的角色委託</h2>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {processSteps.map((step) => (
-              <article key={step.title} className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
-                <h3 className="text-lg font-black text-slate-900">{step.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-slate-600">{step.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="artists" className="mb-4">
-          <div className="mb-4">
-            <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-sky-700">
-              <Palette className="h-3.5 w-3.5" />
-              合作繪師
+    <main id="top" className="bg-white">
+      <section className={styles.hero}>
+        <div className={styles.art}>
+          <Image src="/studio-sky.webp" alt="藍天下的白髮貓耳少女，髮間繫著藍色緞帶" fill preload sizes="(max-width: 740px) 190vw, 100vw" className="object-cover" />
+        </div>
+        <div className="relative mx-auto w-full max-w-[1320px] px-[5%] xl:px-14">
+          <div className={styles.copy}>
+            <p className="flex items-center gap-3 text-[11px] font-bold tracking-[.17em] text-studio sm:text-[13px]">
+              <span className="h-0.5 w-8 bg-studio" />CHARACTER DESIGN STUDIO
             </p>
-            <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">選擇喜歡的風格，直接前往委託</h2>
+            <h1 className={styles.headline}>
+              打造專屬你的<br />
+              <span className="relative text-studio">二次元角色
+                <svg aria-hidden="true" className="absolute -bottom-[.18em] left-0 h-[.23em] w-full" viewBox="0 0 340 16" preserveAspectRatio="none">
+                  <path d="M1 14Q122 -7 337 6Q167 3 12 16Z" fill="#74ceff" />
+                </svg>
+                <Sparkles className="absolute -right-[.83em] top-[.05em] size-[.62em] rotate-12 fill-sky-300 text-sky-300" strokeWidth={1.2} />
+              </span>
+            </h1>
+            <p className="mt-7 text-[15px] leading-[1.85] font-medium tracking-wide text-[#425875] sm:text-[17px] lg:mt-9 lg:text-lg">
+              從角色設定、繪師委託到周邊訂製，<br />讓你想像中的角色走進日常。
+            </p>
+            <div className="mt-7 flex gap-3 sm:mt-9 sm:gap-4">
+              <Link className={styles.primary} href="/characters/create">創建角色 <ArrowRight size={19} /></Link>
+              <Link className={styles.secondary} href="/artists"><Palette size={19} />探索繪師</Link>
+            </div>
           </div>
-
-          <div className="overflow-hidden rounded-[28px] border border-sky-100 bg-white p-4 shadow-sm sm:p-5">
-            <ArtistMarquee />
-          </div>
-        </section>
-      </div>
+        </div>
+        <svg className={styles.wave} viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="white" d="M0 12C380 118 1000 -45 1440 22V64H0Z" />
+        </svg>
+      </section>
+      <section id="process" className="mx-auto max-w-[1240px] px-[5%] pt-8 pb-16 sm:pt-10 lg:pb-24 xl:px-10">
+        <SectionTitle title="訂製流程" english="HOW IT WORKS" />
+        <ol className="mt-9 grid gap-5 md:grid-cols-3 lg:gap-7">
+          {steps.map(({ title, copy, icon: Icon }, index) => (
+            <li key={title} className="relative rounded-3xl border border-[#d6e9ff] bg-linear-to-br from-[#f1f8ff] to-white p-6 lg:p-8">
+              <span className="absolute top-4 right-6 text-[52px] leading-none font-black tracking-tight text-[#d9eaff]">0{index + 1}</span>
+              <div className="relative mb-5 grid size-14 place-items-center rounded-2xl bg-blue-100/85 text-studio">
+                <Icon size={31} strokeWidth={1.8} /><span className={styles.star + " absolute -top-1 -right-1"} />
+              </div>
+              <h3 className="text-xl font-bold">{title}</h3>
+              <p className="mt-2 leading-7 text-slate-600">{copy}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="artists" className="bg-[#f2f8ff] px-[5%] py-16">
+        <SectionTitle title="合作繪師" english="OUR ARTISTS" />
+        <div className="mx-auto mt-9 max-w-[1160px]"><ArtistGrid /></div>
+      </section>
+      <footer className="flex flex-wrap items-center justify-center gap-6 px-5 py-7 text-sm text-slate-600">
+        <span className="font-bold">© szuyuanlai</span>
+        <Link href="/orders" className="hover:text-studio">訂單查詢</Link>
+        <Link href="#top" className="hover:text-studio">回到頂端 ↑</Link>
+      </footer>
     </main>
   );
 }

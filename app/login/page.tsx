@@ -23,13 +23,6 @@ function LoginPageContent() {
       : "/";
 
   useEffect(() => {
-    const queryError = searchParams.get("error");
-    if (queryError) {
-      setErrorMessage(queryError);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
     const supabase = getSupabaseClient();
     if (!supabase) {
       return;
@@ -82,12 +75,13 @@ function LoginPageContent() {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#f0f9ff_0%,#e0f2fe_55%,#f8fafc_100%)] px-4">
+    <main className="relative flex min-h-[calc(100dvh-76px)] items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#f0f9ff_0%,#e0f2fe_55%,#f8fafc_100%)] px-4">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(14,165,233,0.16),transparent_42%),radial-gradient(circle_at_84%_80%,rgba(56,189,248,0.14),transparent_45%)]" />
 
       <section className="relative w-full max-w-md rounded-2xl border border-sky-100 bg-white p-8 shadow-xl">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-800">登入您的帳戶</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800">{safeRedirectTo === "/admin/orders" ? "登入管理後台" : "登入您的帳戶"}</h1>
+          {safeRedirectTo !== "/" && <p className="mt-3 text-sm text-slate-600">登入後將自動返回剛才的頁面。</p>}
         </div>
 
         <div className="space-y-3">
@@ -140,7 +134,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#f0f9ff_0%,#e0f2fe_55%,#f8fafc_100%)] px-4">
+        <main className="relative flex min-h-[calc(100dvh-76px)] items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#f0f9ff_0%,#e0f2fe_55%,#f8fafc_100%)] px-4">
           <div className="flex items-center gap-3 rounded-2xl border border-sky-100 bg-white px-5 py-4 text-slate-600 shadow-sm">
             <Loader2 className="h-5 w-5 animate-spin text-sky-600" />
             載入登入頁面中...
