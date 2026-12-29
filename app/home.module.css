@@ -3,17 +3,29 @@
   display: grid;
   align-items: center;
   min-height: clamp(525px, 42vw, 740px);
-  background: #f2f9ff;
+  background: linear-gradient(115deg, #f5faff 15%, #e5f3ff 58%, #cfe7ff);
   overflow: hidden;
 }
-.art {
-  position: absolute;
-  inset: 0;
-  max-width: 2080px;
+.heroContent {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 2rem;
   margin: auto;
+  width: min(90%, 1208px);
+  padding: 2.5rem 0 4rem;
 }
-.art img { object-position: 54% 30%; }
-.copy { padding: 3.5rem 0 5rem 2.4%; }
+.art {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, clamp(288px, 28vw, 408px));
+  padding: 1rem;
+  background: white;
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 48px #164d9820;
+}
+.copy { padding-left: 2.4%; }
 .headline {
   margin-top: 1.25rem;
   font-weight: 900;
@@ -48,7 +60,7 @@
   box-shadow: 0 9px 20px #1765ec33;
 }
 .primary:hover { background: #0b53d1; }
-.wave { position: absolute; bottom: -1px; width: 100%; height: 4.3vw; }
+.wave { position: absolute; bottom: -1px; width: 100%; height: min(4.3vw, 64px); }
 .star {
   display: inline-block;
   width: 16px;
@@ -56,26 +68,15 @@
   background: #70bcff;
   clip-path: polygon(50% 0, 65% 34%, 100% 50%, 65% 66%, 50% 100%, 35% 66%, 0 50%, 35% 34%);
 }
-@media (min-width: 2080px) {
-  .art { mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent); }
-}
 @media (max-width: 1000px) {
   .hero { min-height: 470px; }
   .copy { padding-left: 0; }
-  .art img { object-position: 50% 30%; }
-  .art { mask-image: linear-gradient(90deg, transparent, black 60%); }
 }
 @media (max-width: 740px) {
-  .hero { display: flex; flex-direction: column-reverse; }
-  .copy { padding: 2.3rem 0 .25rem; display: grid; justify-items: center; text-align: center; }
+  .heroContent { grid-template-columns: 1fr; padding: 2.3rem 0 3rem; }
+  .copy { display: grid; justify-items: center; text-align: center; }
   .headline { font-size: clamp(2.35rem, 10.7vw, 3.4rem); margin-top: .8rem; }
-  .art {
-    width: 100%;
-    position: relative;
-    height: clamp(280px, 76vw, 390px);
-    mask-image: linear-gradient(transparent, black 17%);
-  }
-  .art img { object-position: 85% 30%; }
+  .art { width: min(82%, 300px); }
   .wave { height: 8vw; }
   .primary, .secondary { padding: .82rem clamp(.85rem, 5vw, 1.5rem); gap: .45rem; font-size: 15px; }
 }

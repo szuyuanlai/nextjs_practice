@@ -25,10 +25,7 @@ export default function HomePage() {
   return (
     <main id="top" className="bg-white">
       <section className={styles.hero}>
-        <div className={styles.art}>
-          <Image src="/studio-sky.webp" alt="藍天下的白髮貓耳少女，髮間繫著藍色緞帶" fill preload sizes="(max-width: 740px) 190vw, 100vw" className="object-cover" />
-        </div>
-        <div className="relative mx-auto w-full max-w-[1320px] px-[5%] xl:px-14">
+        <div className={styles.heroContent}>
           <div className={styles.copy}>
             <p className="flex items-center gap-3 text-[11px] font-bold tracking-[.17em] text-studio sm:text-[13px]">
               <span className="h-0.5 w-8 bg-studio" />CHARACTER DESIGN STUDIO
@@ -49,6 +46,17 @@ export default function HomePage() {
               <Link className={styles.primary} href="/characters/create">創建角色 <ArrowRight size={19} /></Link>
               <Link className={styles.secondary} href="/artists"><Palette size={19} />探索繪師</Link>
             </div>
+          </div>
+          <div className={styles.art}>
+            <Image
+              src="/hero-character-banner.jpg"
+              alt="角色立繪展示"
+              width={1546}
+              height={2048}
+              preload
+              unoptimized
+              className="h-auto w-full"
+            />
           </div>
         </div>
         <svg className={styles.wave} viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
