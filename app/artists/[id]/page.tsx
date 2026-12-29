@@ -136,7 +136,7 @@ export default function ArtistPage({ params }: Props) {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">找不到畫師</p>
           <h1 className="mt-4 text-2xl font-black text-slate-900">這位繪師目前還未公開作品集</h1>
           {artistError ? <p className="mt-3 text-sm text-slate-500">{artistError}</p> : null}
-          <Link href="/artists" className="mt-6 inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-3 font-semibold text-white hover:bg-sky-700">
+          <Link href="/#artists" className="mt-6 inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-3 font-semibold text-white hover:bg-sky-700">
             返回繪師列表 <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -147,7 +147,7 @@ export default function ArtistPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#f1fbff_0%,#edf7ff_18%,#ffffff_100%)] text-slate-800">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <Link href="/artists" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-sky-700 transition hover:text-sky-800">
+        <Link href="/#artists" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-sky-700 transition hover:text-sky-800">
           <ArrowRight className="h-4 w-4 rotate-180" />
           返回繪師列表
         </Link>

@@ -11,7 +11,7 @@ import { supabase } from "@/src/lib/supabase/client";
 import { normalizeXAvatarUrl, syncProfileFromAuthUser } from "@/src/lib/supabase/profile-sync";
 
 const links = [
-  ["首頁", "/"], ["訂製流程", "/#process"], ["合作繪師", "/artists"],
+  ["首頁", "/"], ["訂製流程", "/#process"], ["合作繪師", "/#artists"],
   ["我的角色", "/characters"], ["周邊購買", "/shop"], ["訂單查詢", "/orders"],
 ];
 const menuItem = "block rounded-xl px-4 py-3 font-medium hover:bg-blue-50 hover:text-studio";

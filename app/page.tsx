@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Brush, ClipboardPenLine, Gift, Palette, Sparkles } from "lucide-react";
-import { ArtistGrid } from "@/src/components/ArtistGrid";
+import { ArtistMarquee } from "@/src/components/ArtistMarquee";
 import styles from "./home.module.css";
 
 const steps = [
@@ -44,7 +44,7 @@ export default function HomePage() {
             </p>
             <div className="mt-7 flex gap-3 sm:mt-9 sm:gap-4">
               <Link className={styles.primary} href="/characters/create">創建角色 <ArrowRight size={19} /></Link>
-              <Link className={styles.secondary} href="/artists"><Palette size={19} />探索繪師</Link>
+              <Link className={styles.secondary} href="#artists"><Palette size={19} />探索繪師</Link>
             </div>
           </div>
           <div className={styles.art}>
@@ -80,7 +80,9 @@ export default function HomePage() {
       </section>
       <section id="artists" className="bg-[#f2f8ff] px-[5%] py-16">
         <SectionTitle title="合作繪師" english="OUR ARTISTS" />
-        <div className="mx-auto mt-9 max-w-[1160px]"><ArtistGrid /></div>
+        <div className="mx-auto mt-9 max-w-[1160px] overflow-hidden rounded-[28px] border border-sky-100 bg-white p-4 shadow-sm sm:p-5">
+          <ArtistMarquee />
+        </div>
       </section>
       <footer className="flex flex-wrap items-center justify-center gap-6 px-5 py-7 text-sm text-slate-600">
         <span className="font-bold">© szuyuanlai</span>
